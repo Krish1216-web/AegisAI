@@ -5,7 +5,7 @@ import uuid
 from datetime import timedelta
 
 from app.repositories.user import UserRepository, RoleRepository
-from app.models.user import User
+from app.models.user import User, Role
 from app.core.security import verify_password, get_password_hash, create_access_token, create_refresh_token, decode_token
 from app.core.exceptions import AegisBaseException, EntityNotFoundError
 from app.schemas.user import UserCreate
@@ -36,7 +36,7 @@ class AuthService:
         role = self.role_repo.get_by_name(payload.role_name)
         if not role:
             # Auto-seed role if it doesn't exist
-            role = self.role_repo.create(name=payload.role_name, description=f"{payload.role_name} system role.")
+            role = self.role_repo.create(Role(name=payload.role_name, description=f"{payload.role_name} system role."))
 
         hashed_password = get_password_hash(payload.password)
         

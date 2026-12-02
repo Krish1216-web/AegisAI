@@ -154,26 +154,31 @@ export default function UserGraph() {
   return (
     <div className="flex flex-col gap-6 animate-fade-in h-[calc(100vh-12rem)] overflow-hidden">
       {/* Title */}
-      <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.06)] pb-4 shrink-0">
-        <div>
-          <h2 className="text-xl font-bold text-white tracking-wide flex items-center gap-2">
-            <GitBranch size={20} className="text-purple-400" />
-            Knowledge Graph SQLite Network
-          </h2>
-          <p className="text-xs text-slate-400 mt-1">Interactive network mapping personal concepts, technology dependencies, and preferences.</p>
+      <div className="flex items-center justify-between pb-2 shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center text-[#0284C7] shadow-sm">
+            <GitBranch size={20} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-[#181B21] tracking-tight">
+              Knowledge Graph
+            </h1>
+            <p className="text-xs text-[#64748B] font-medium">Interactive SQLite network mapping personal concepts, technology dependencies, and preferences.</p>
+          </div>
         </div>
         <button 
           onClick={handleResetLayout}
-          className="btn-secondary text-xs flex items-center gap-2 cursor-pointer"
+          className="px-3.5 py-2 rounded-xl bg-white border border-[#E8E2D6] text-xs font-bold text-[#181B21] shadow-sm hover:bg-[#FAF8F5] flex items-center gap-1.5 cursor-pointer"
         >
-          <RotateCcw size={12} /> RESET_LAYOUT
+          <RotateCcw size={12} className="text-[#64748B]" />
+          <span>Reset Layout</span>
         </button>
       </div>
 
       {/* Main split: SVG canvas + details sidebar */}
       <div className="flex-1 flex gap-6 overflow-hidden">
         {/* SVG Canvas Board */}
-        <div className="flex-1 glass-panel bg-black/30 border-purple-500/10 rounded-xl relative overflow-hidden flex items-center justify-center">
+        <div className="flex-1 light-card bg-[#FCFAF7] canvas-grid-dots rounded-2xl relative overflow-hidden flex items-center justify-center">
           <svg
             ref={svgRef}
             width="100%"
@@ -197,8 +202,8 @@ export default function UserGraph() {
                   y1={source.y}
                   x2={target.x}
                   y2={target.y}
-                  stroke={isLinkedToSelected ? 'rgba(0, 240, 255, 0.4)' : 'rgba(255,255,255,0.06)'}
-                  strokeWidth={isLinkedToSelected ? 2 : 1}
+                  stroke={isLinkedToSelected ? '#FF6234' : '#E2D9CC'}
+                  strokeWidth={isLinkedToSelected ? 2.5 : 1.5}
                   strokeDasharray={isLinkedToSelected ? '4 2' : 'none'}
                 />
               );
@@ -217,33 +222,33 @@ export default function UserGraph() {
                 >
                   {/* Outer glowing halo on select */}
                   {isSelected && (
-                    <circle r="22" fill="none" stroke={strokeColor} strokeWidth="1.5" strokeOpacity="0.4" className="animate-ping" />
+                    <circle r="24" fill="none" stroke="#FF6234" strokeWidth="2" strokeOpacity="0.3" className="animate-ping" />
                   )}
                   {/* Node Circle */}
                   <circle
-                    r="14"
-                    fill="#0f131a"
-                    stroke={isSelected ? '#fff' : strokeColor}
-                    strokeWidth={isSelected ? 2.5 : 1.5}
+                    r="16"
+                    fill="#FFFFFF"
+                    stroke={isSelected ? '#FF6234' : strokeColor}
+                    strokeWidth={isSelected ? 3 : 2}
+                    className="shadow-sm"
                   />
                   {/* Node Initial Label */}
                   <text
-                    dy="3"
+                    dy="4"
                     textAnchor="middle"
-                    fill="#fff"
-                    fontSize="9px"
+                    fill="#181B21"
+                    fontSize="10px"
                     fontWeight="bold"
-                    fontFamily="var(--font-mono)"
                   >
                     {node.label.substring(0, 2).toUpperCase()}
                   </text>
                   {/* Node Text Label */}
                   <text
-                    y="24"
+                    y="28"
                     textAnchor="middle"
-                    fill={isSelected ? '#fff' : 'var(--color-text-primary)'}
-                    fontSize="9px"
-                    fontWeight={500}
+                    fill={isSelected ? '#FF6234' : '#181B21'}
+                    fontSize="10px"
+                    fontWeight={600}
                   >
                     {node.label}
                   </text>
@@ -253,36 +258,36 @@ export default function UserGraph() {
           </svg>
 
           {/* SVG Help hints */}
-          <div className="absolute bottom-3 left-4 text-[10px] text-slate-500">
-            [Drag nodes to organize • Select vertices to audit schemas]
+          <div className="absolute bottom-3 left-4 text-[11px] font-mono text-[#94A0B2] bg-white/80 px-2.5 py-1 rounded-lg border border-[#EAE3D6]">
+            Drag nodes to organize • Select vertices to audit schemas
           </div>
         </div>
 
         {/* Node inspector panel side */}
-        <div className="w-80 glass-panel p-5 flex flex-col gap-4 bg-[#0d1017ab]">
-          <h4 className="text-xs font-bold text-white uppercase tracking-wider border-b border-[rgba(255,255,255,0.06)] pb-3 flex items-center gap-2">
-            <Info size={14} className="text-purple-400 animate-pulse" />
+        <div className="w-80 light-card p-5 flex flex-col gap-4">
+          <h4 className="text-xs font-bold text-[#181B21] uppercase tracking-wider border-b border-[#EFEAE2] pb-3 flex items-center gap-2">
+            <Info size={14} className="text-[#0284C7]" />
             Vertex Inspector
           </h4>
 
           {selectedNode ? (
             <div className="flex flex-col gap-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-white">{selectedNode.label}</span>
-                <span className="badge badge-cyan text-[9px] capitalize">{selectedNode.type}</span>
+                <span className="text-sm font-bold text-[#181B21]">{selectedNode.label}</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E0F2FE] text-[#0284C7] capitalize">{selectedNode.type}</span>
               </div>
-              <div className="text-xs text-slate-300 leading-relaxed bg-black/20 p-3 rounded-lg border border-[rgba(255,255,255,0.04)]">
+              <div className="text-xs text-[#525F75] leading-relaxed bg-[#FAF8F5] p-3 rounded-xl border border-[#EFEAE2]">
                 {selectedNode.desc}
               </div>
               
-              <div className="flex flex-col gap-1 mt-2 text-[10px] text-slate-500">
+              <div className="flex flex-col gap-1.5 mt-2 text-[10px] font-mono text-[#8C97A8]">
                 <span>DATABASE: sqlite3</span>
                 <span>TABLE: entities</span>
                 <span>STRENGTH WEIGHT: 1.0</span>
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-500 text-xs gap-2 py-10">
+            <div className="flex-1 flex flex-col items-center justify-center text-center text-[#94A0B2] text-xs gap-2 py-10">
               <span>Select a node on the graph to audit SQLite details.</span>
             </div>
           )}

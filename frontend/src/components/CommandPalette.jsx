@@ -1,23 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Bot, Database, Server, Key, LogOut, Terminal, Info } from 'lucide-react';
+import { Search, Bot, Database, Server, Key, LogOut, Terminal, Info, LayoutDashboard, Workflow, TrendingUp, FileText, ArrowRight, Bookmark, GitBranch, CheckSquare, Calendar, Moon, Sun, ShieldCheck, Users } from 'lucide-react';
 
-export default function CommandPalette({ onClose, role }) {
+export default function CommandPalette({ onClose, role, theme, toggleTheme, onSwitchRole }) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
-  // Focus input on load
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
-  // Close command palette on clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.ref?.current && !containerRef.current.contains(e.target)) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
         onClose();
       }
     };
@@ -25,208 +23,177 @@ export default function CommandPalette({ onClose, role }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [onClose]);
 
-  // List of commands based on roles
   const allCommands = [
     {
       id: 'nav-dashboard',
-      label: 'Navigate: Dashboard',
-      subtitle: 'Open primary workspace telemetry metrics',
-      icon: <Terminal size={14} className="text-cyan-400" />,
+      label: 'Dashboard',
+      subtitle: 'Primary workspace telemetry & operational widgets',
+      icon: <LayoutDashboard size={15} className="text-[#FF6234]" />,
       action: () => navigate(role === 'admin' ? '/admin/dashboard' : '/user/dashboard'),
       roles: ['user', 'admin']
     },
     {
       id: 'nav-workspace',
-      label: role === 'admin' ? 'Navigate: Agent Monitoring' : 'Navigate: AI Chat Workspace',
-      subtitle: 'Inspect running agents and model workflows',
-      icon: <Bot size={14} className="text-purple-400" />,
+      label: 'AI Workspace',
+      subtitle: 'OS command prompt & 5-stage execution pipeline',
+      icon: <Bot size={15} className="text-[#0284C7]" />,
       action: () => navigate(role === 'admin' ? '/admin/agents' : '/user/chat'),
       roles: ['user', 'admin']
     },
     {
-      id: 'nav-memory',
-      label: role === 'admin' ? 'Navigate: Security Audit Logs' : 'Navigate: Memory Explorer',
-      subtitle: 'View cognitive profiles and audit files',
-      icon: <Database size={14} className="text-green-400" />,
-      action: () => navigate(role === 'admin' ? '/admin/security' : '/user/memory'),
-      roles: ['user', 'admin']
+      id: 'nav-workflows',
+      label: 'Workflow Builder',
+      subtitle: 'Visual node orchestration & MCP execution canvas',
+      icon: <Workflow size={15} className="text-[#10B981]" />,
+      action: () => navigate('/user/workflows'),
+      roles: ['user']
     },
     {
       id: 'nav-mcp',
-      label: 'Navigate: MCP Servers list',
-      subtitle: 'Configure external tool connections',
-      icon: <Server size={14} className="text-yellow-400" />,
-      action: () => navigate(role === 'admin' ? '/admin/mcp' : '/user/dashboard'),
+      label: 'MCP Marketplace',
+      subtitle: 'Connect GitHub, AWS, Notion, Slack & database daemons',
+      icon: <Server size={15} className="text-[#7C3AED]" />,
+      action: () => navigate(role === 'admin' ? '/admin/mcp' : '/user/mcp-marketplace'),
       roles: ['user', 'admin']
     },
     {
-      id: 'sys-reboot',
-      label: 'System Action: Reboot Aegis Core',
-      subtitle: 'Flushes cache buffers and re-runs system schemas',
-      icon: <Info size={14} className="text-red-400 animate-pulse" />,
-      action: () => {
-        alert('System Reboot sequence initiated. Reloading node...');
-        window.location.reload();
-      },
-      roles: ['admin']
+      id: 'nav-reports',
+      label: 'Reports Compiler',
+      subtitle: 'Compile comprehensive audit records in PDF, DOCX, XLSX',
+      icon: <TrendingUp size={15} className="text-[#F59E0B]" />,
+      action: () => navigate('/user/reports'),
+      roles: ['user']
     },
     {
-      id: 'sys-lock',
-      label: 'System Action: Lock Node Terminal',
-      subtitle: 'Terminate active session and return to decrypt portal',
-      icon: <LogOut size={14} className="text-rose-400" />,
+      id: 'nav-docs',
+      label: 'Documents Hub',
+      subtitle: 'Index knowledge files & vector embeddings',
+      icon: <FileText size={15} className="text-[#2563EB]" />,
+      action: () => navigate('/user/documents'),
+      roles: ['user']
+    },
+    {
+      id: 'nav-agents',
+      label: 'Agents Marketplace',
+      subtitle: 'Browse and install specialized AI agents',
+      icon: <Users size={15} className="text-[#059669]" />,
+      action: () => navigate('/user/ai-marketplace'),
+      roles: ['user']
+    },
+    {
+      id: 'nav-memory',
+      label: 'Memory Explorer',
+      subtitle: 'Search, pin, and export vector cognitive memories',
+      icon: <Bookmark size={15} className="text-[#7C3AED]" />,
+      action: () => navigate('/user/memory'),
+      roles: ['user']
+    },
+    {
+      id: 'nav-graph',
+      label: 'Knowledge Graph',
+      subtitle: 'Inspect interactive entity relationships & graph nodes',
+      icon: <GitBranch size={15} className="text-[#0284C7]" />,
+      action: () => navigate('/user/graph'),
+      roles: ['user']
+    },
+    {
+      id: 'nav-tasks',
+      label: 'Tasks Board',
+      subtitle: 'Manage pending, running, and completed agent tasks',
+      icon: <CheckSquare size={15} className="text-[#FF6234]" />,
+      action: () => navigate('/user/tasks'),
+      roles: ['user']
+    },
+    {
+      id: 'nav-calendar',
+      label: 'Schedule & Calendar',
+      subtitle: 'View and add scheduled agent runs & deadlines',
+      icon: <Calendar size={15} className="text-[#EA580C]" />,
+      action: () => navigate('/user/calendar'),
+      roles: ['user']
+    },
+    {
+      id: 'action-theme',
+      label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+      subtitle: 'Toggle application appearance theme',
+      icon: theme === 'dark' ? <Sun size={15} className="text-[#F59E0B]" /> : <Moon size={15} className="text-[#6366F1]" />,
+      action: () => toggleTheme && toggleTheme(),
+      roles: ['user', 'admin']
+    },
+    {
+      id: 'action-switch-portal',
+      label: role === 'admin' ? 'Switch to User Portal' : 'Switch to Admin Portal',
+      subtitle: 'Toggle between User Workspace and Admin Controller',
+      icon: <ShieldCheck size={15} className="text-[#7C3AED]" />,
       action: () => {
-        localStorage.removeItem('aegis_auth_logged');
-        localStorage.removeItem('aegis_auth_role');
-        window.location.reload();
+        const nextRole = role === 'admin' ? 'user' : 'admin';
+        onSwitchRole && onSwitchRole(nextRole);
+        navigate(nextRole === 'admin' ? '/admin/dashboard' : '/user/dashboard');
       },
       roles: ['user', 'admin']
     }
   ];
 
-  // Filter commands by query and role permissions
-  const filtered = allCommands
-    .filter(c => c.roles.includes(role))
-    .filter(c => c.label.toLowerCase().includes(query.toLowerCase()) || c.subtitle.toLowerCase().includes(query.toLowerCase()));
-
-  // Handle keys (up, down, enter, escape)
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev + 1) % filtered.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev - 1 + filtered.length) % filtered.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (filtered[selectedIndex]) {
-        filtered[selectedIndex].action();
-        onClose();
-      }
-    } else if (e.key === 'Escape') {
-      onClose();
-    }
-  };
+  const filteredCommands = allCommands.filter(c =>
+    c.roles.includes(role || 'user') &&
+    (c.label.toLowerCase().includes(query.toLowerCase()) || c.subtitle.toLowerCase().includes(query.toLowerCase()))
+  );
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.65)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'start',
-      justifyContent: 'center',
-      paddingTop: '15vh',
-      zIndex: 100
-    }}
-    onKeyDown={handleKeyDown}
-    >
-      <div 
+    <div className="fixed inset-0 z-50 bg-[#181B21]/30 backdrop-blur-sm flex items-start justify-center pt-24 px-4 animate-fade-in">
+      <div
         ref={containerRef}
-        className="glass-panel-glow" 
-        style={{
-          width: '100%',
-          maxWidth: '540px',
-          backgroundColor: '#0a0d14ea',
-          border: '1px solid rgba(0, 240, 255, 0.2)',
-          boxShadow: '0 0 35px rgba(0, 240, 255, 0.08)',
-          borderRadius: '12px',
-          overflow: 'hidden'
-        }}
+        className="w-full max-w-xl bg-white border border-[#E8E2D6] rounded-2xl shadow-2xl overflow-hidden"
       >
-        {/* Search Bar Input */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '16px',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
-          backgroundColor: 'rgba(0, 0, 0, 0.2)'
-        }}>
-          <Search size={18} className="text-slate-400" />
+        <div className="p-4 border-b border-[#EFEAE2] flex items-center gap-3 bg-[#FAF8F5]">
+          <Search size={18} className="text-[#8B96A8]" />
           <input
             ref={inputRef}
             type="text"
+            placeholder="Search commands, agents, tools... (Esc to close)"
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
-            placeholder="Type a command or file path..."
-            style={{
-              flex: 1,
-              background: 'transparent',
-              border: 'none',
-              outline: 'none',
-              color: '#fff',
-              fontSize: '0.9rem',
-              fontFamily: 'var(--font-sans)'
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') onClose();
+              if (e.key === 'Enter' && filteredCommands[selectedIndex]) {
+                filteredCommands[selectedIndex].action();
+                onClose();
+              }
+            }}
+            className="w-full bg-transparent text-[#181B21] text-sm outline-none placeholder-[#9BA5B6] font-medium"
           />
-          <span style={{
-            fontSize: '0.65rem',
-            padding: '2px 6px',
-            backgroundColor: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            borderRadius: '4px',
-            color: 'var(--text-secondary)'
-          }}>
-            ESC
-          </span>
+          <kbd className="text-[10px] font-mono bg-[#EAE4D9] text-[#556070] px-2 py-0.5 rounded">ESC</kbd>
         </div>
 
-        {/* Command list results */}
-        <div style={{ maxHeight: '320px', overflowY: 'auto', padding: '8px' }}>
-          {filtered.length === 0 ? (
-            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-              No console matches found for: "{query}"
-            </div>
-          ) : (
-            filtered.map((cmd, index) => {
-              const active = selectedIndex === index;
-              return (
-                <div
-                  key={cmd.id}
-                  onClick={() => { cmd.action(); onClose(); }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    backgroundColor: active ? 'rgba(0, 240, 255, 0.05)' : 'transparent',
-                    border: `1px solid ${active ? 'rgba(0, 240, 255, 0.15)' : 'transparent'}`,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div className="flex-center" style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '6px',
-                      backgroundColor: 'rgba(255,255,255,0.02)',
-                      border: '1px solid rgba(255,255,255,0.04)'
-                    }}>
-                      {cmd.icon}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: active ? '#fff' : 'var(--text-primary)' }}>{cmd.label}</span>
-                      <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{cmd.subtitle}</span>
-                    </div>
+        <div className="max-h-80 overflow-y-auto p-2">
+          {filteredCommands.length > 0 ? (
+            filteredCommands.map((item, idx) => (
+              <div
+                key={item.id}
+                onClick={() => {
+                  item.action();
+                  onClose();
+                }}
+                className={`p-3 rounded-xl flex items-center justify-between cursor-pointer transition-all ${selectedIndex === idx ? 'bg-[#FFF3EC] text-[#181B21]' : 'hover:bg-[#F8F5F0] text-[#333C4A]'
+                  }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-white border border-[#EAE3D6] shadow-sm">
+                    {item.icon}
                   </div>
-                  
-                  {active && (
-                    <span style={{
-                      fontSize: '0.7rem',
-                      color: 'var(--neon-cyan)',
-                      fontFamily: 'var(--font-mono)'
-                    }}>
-                      ENTER ↵
-                    </span>
-                  )}
+                  <div>
+                    <h5 className="text-xs font-bold text-[#181B21]">{item.label}</h5>
+                    <p className="text-[11px] text-[#717F94]">{item.subtitle}</p>
+                  </div>
                 </div>
-              );
-            })
+                <ArrowRight size={14} className="text-[#A0ABC0]" />
+              </div>
+            ))
+          ) : (
+            <div className="p-6 text-center text-xs text-[#8A96A8]">No matching commands found.</div>
           )}
         </div>
       </div>

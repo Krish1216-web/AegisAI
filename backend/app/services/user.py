@@ -58,7 +58,7 @@ class UserService:
         if not user:
             raise AegisBaseException("User not found.", code="USER_NOT_FOUND")
 
-        current_settings = user.settings or {}
+        current_settings = dict(user.settings or {})
         
         # Merge new preference adjustments
         if payload.language:

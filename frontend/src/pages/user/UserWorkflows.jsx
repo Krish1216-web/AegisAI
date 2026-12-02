@@ -1,233 +1,374 @@
 import React, { useState } from 'react';
-import { Play, Plus, Trash2, Download, Upload, Share2, Workflow, HelpCircle, Activity, Settings, Code } from 'lucide-react';
+import { 
+  Play, 
+  Plus, 
+  Trash2, 
+  Save, 
+  FolderOpen, 
+  Workflow, 
+  Sparkles, 
+  Activity, 
+  Settings, 
+  Lightbulb, 
+  ZoomIn, 
+  ZoomOut, 
+  Maximize2, 
+  Map, 
+  RotateCcw, 
+  CheckCircle2, 
+  Globe, 
+  Database, 
+  Server, 
+  Bot, 
+  Search, 
+  Zap, 
+  Cpu, 
+  Share2, 
+  ChevronDown 
+} from 'lucide-react';
 
 export default function UserWorkflows({ triggerNotification }) {
-  const [nodes, setNodes] = useState([
-    { id: '1', type: 'Trigger', x: 50, y: 150, title: 'Webhook Trigger', status: 'ready' },
-    { id: '2', type: 'Planner', x: 220, y: 150, title: 'Task Decomposition', status: 'ready' },
-    { id: '3', type: 'GitHub MCP', x: 390, y: 80, title: 'PR Auditor', status: 'ready' },
-    { id: '4', type: 'Research', x: 390, y: 220, title: 'Web Searcher', status: 'ready' },
-    { id: '5', type: 'Executor', x: 560, y: 150, title: 'Report Generator', status: 'ready' }
+  const [isRunning, setIsRunning] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
+  const [autoScroll, setAutoScroll] = useState(true);
+
+  const [logs, setLogs] = useState([
+    { time: '10:24:15', tag: 'INFO', color: 'bg-slate-100 text-slate-700 border-slate-200', text: 'Workflow initialized' },
+    { time: '10:24:17', tag: 'TRIGGER', color: 'bg-[#D1FAE5] text-[#059669] border-[#A7F3D0]', text: 'Webhook event received: { "type": "user_query" }' },
+    { time: '10:24:18', tag: 'PLANNER', color: 'bg-[#E0F2FE] text-[#0284C7] border-[#BAE6FD]', text: 'Decomposing task into 3 sub-tasks...' },
+    { time: '10:24:20', tag: 'RESEARCH', color: 'bg-[#EDE9FE] text-[#7C3AED] border-[#DDD6FE]', text: 'Searching web for relevant information...' },
+    { time: '10:24:26', tag: 'GITHUB', color: 'bg-slate-100 text-slate-800 border-slate-300', text: 'Analyzing repository and pull requests...' },
+    { time: '10:24:32', tag: 'EXECUTOR', color: 'bg-[#FFEDD5] text-[#EA580C] border-[#FED7AA]', text: 'Generating final report...' },
+    { time: '10:24:35', tag: 'SUCCESS', color: 'bg-[#D1FAE5] text-[#059669] border-[#A7F3D0]', text: 'Workflow completed successfully!' }
   ]);
 
-  const [activeNode, setActiveNode] = useState(null);
-  const [isRunning, setIsRunning] = useState(false);
-  const [logs, setLogs] = useState([]);
-
-  const nodePalette = [
-    { type: 'Trigger', color: 'border-yellow-500/30 text-yellow-400 bg-yellow-500/5' },
-    { type: 'Planner', color: 'border-cyan-500/30 text-cyan-400 bg-cyan-500/5' },
-    { type: 'Research', color: 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5' },
-    { type: 'Memory', color: 'border-purple-500/30 text-purple-400 bg-purple-500/5' },
-    { type: 'GitHub MCP', color: 'border-blue-500/30 text-blue-400 bg-blue-500/5' },
-    { type: 'Browser MCP', color: 'border-pink-500/30 text-pink-400 bg-pink-500/5' },
-    { type: 'Database MCP', color: 'border-rose-500/30 text-rose-400 bg-rose-500/5' },
-    { type: 'Executor', color: 'border-indigo-500/30 text-indigo-400 bg-indigo-500/5' }
+  const paletteItems = [
+    { type: 'Trigger', icon: <Zap size={15} className="text-[#059669]" />, bg: 'bg-[#D1FAE5]' },
+    { type: 'Planner', icon: <Bot size={15} className="text-[#0284C7]" />, bg: 'bg-[#E0F2FE]' },
+    { type: 'Research', icon: <Search size={15} className="text-[#7C3AED]" />, bg: 'bg-[#EDE9FE]' },
+    { type: 'Memory', icon: <Database size={15} className="text-[#E11D48]" />, bg: 'bg-[#FFE4E6]' },
+    { type: 'GitHub MCP', icon: <Server size={15} className="text-[#181B21]" />, bg: 'bg-slate-200' },
+    { type: 'Browser MCP', icon: <Globe size={15} className="text-[#0EA5E9]" />, bg: 'bg-[#E0F2FE]' },
+    { type: 'Database MCP', icon: <Database size={15} className="text-[#D97706]" />, bg: 'bg-[#FEF3C7]' },
+    { type: 'Executor', icon: <Cpu size={15} className="text-[#EA580C]" />, bg: 'bg-[#FFEDD5]' }
   ];
 
-  const handleAddNode = (type) => {
-    const newId = (nodes.length + 1).toString();
-    const newNode = {
-      id: newId,
-      type,
-      x: 100 + Math.random() * 200,
-      y: 100 + Math.random() * 200,
-      title: `${type} Node`,
-      status: 'ready'
-    };
-    setNodes([...nodes, newNode]);
-    triggerNotification('Node Added', `Initialized ${type} block on execution grid.`);
-  };
-
-  const handleDeleteNode = (id) => {
-    setNodes(nodes.filter(node => node.id !== id));
-    if (activeNode?.id === id) setActiveNode(null);
-  };
-
-  const handleRunWorkflow = () => {
+  const handleRun = () => {
     if (isRunning) return;
     setIsRunning(true);
-    setLogs([]);
-    
-    // Stage-by-stage node glowing simulation
-    const steps = [
-      { id: '1', log: 'Webhook Trigger activated. Recieved payload.' },
-      { id: '2', log: 'Planner Node: Decomposing payload task targets...' },
-      { id: '3', log: 'GitHub MCP: Auditing pull request modifications...' },
-      { id: '4', log: 'Research Node: Gathering related documentation...' },
-      { id: '5', log: 'Executor: Generating audit summaries and files...' }
-    ];
+    setActiveStep(1);
+    triggerNotification('Workflow Execution', 'Running Multi-Agent pipeline orchestration...');
 
-    steps.forEach((step, idx) => {
-      setTimeout(() => {
-        setNodes(prev => prev.map(n => n.id === step.id ? { ...n, status: 'running' } : n));
-        setLogs(prev => [...prev, `[${new Date().toTimeString().split(' ')[0]}] ${step.log}`]);
-        
-        setTimeout(() => {
-          setNodes(prev => prev.map(n => n.id === step.id ? { ...n, status: 'completed' } : n));
-          if (idx === steps.length - 1) {
-            setIsRunning(false);
-            triggerNotification('Workflow Completed', 'AegisAI workspace workflow pipeline finished with 100% success.');
-          }
-        }, 1000);
-      }, idx * 1500);
-    });
+    setTimeout(() => setActiveStep(2), 1500);
+    setTimeout(() => setActiveStep(3), 3000);
+    setTimeout(() => setActiveStep(4), 4500);
+    setTimeout(() => {
+      setActiveStep(0);
+      setIsRunning(false);
+      triggerNotification('Workflow Success', 'Report generated and pushed to Knowledge Base.');
+    }, 6000);
   };
 
   return (
-    <div className="flex flex-col gap-6 h-[calc(100vh-140px)] animate-fade-in overflow-hidden">
+    <div className="flex flex-col gap-6 animate-fade-in pb-12">
       
-      {/* Action Header */}
-      <div className="flex items-center justify-between shrink-0">
+      {/* Top Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white tracking-wide">Multi-Agent Workflow Builder</h2>
-          <p className="text-xs text-slate-400 mt-1">Design, execute, and monitor agent pipelines and MCP nodes.</p>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#E0F2FE] border border-[#BAE6FD] flex items-center justify-center text-[#0284C7] shadow-sm">
+              <Workflow size={20} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold text-[#181B21] tracking-tight">
+                Multi-Agent Workflow Builder
+              </h1>
+              <p className="text-xs text-[#64748B] font-medium">
+                Design, connect and configure AI agents with MCP tools.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button onClick={handleRunWorkflow} disabled={isRunning} className="btn-primary py-2 px-4 rounded-lg text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50">
-            <Play size={14} className={isRunning ? 'animate-spin' : ''} /> {isRunning ? 'RUNNING_WORKFLOW...' : 'RUN_WORKFLOW'}
-          </button>
-          
-          <button onClick={() => triggerNotification('Workflow Exported', 'Workspace blueprint downloaded as local JSON.')} className="btn-secondary p-2 rounded-lg text-xs hover:border-cyan-500/20">
-            <Download size={14} />
-          </button>
-          <button onClick={() => triggerNotification('Workflow Shared', 'System hook generated.')} className="btn-secondary p-2 rounded-lg text-xs hover:border-cyan-500/20">
-            <Share2 size={14} />
-          </button>
+        {/* Tip banner & Action Buttons */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FFFBF0] border border-[#FDE68A] text-xs font-semibold text-[#B45309]">
+            <Lightbulb size={16} className="text-[#F59E0B]" />
+            <span>Create powerful workflows that research, analyze and take action.</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button 
+              onClick={() => triggerNotification('Workflow Saved', 'Configuration serialized to workspace store.')}
+              className="px-3.5 py-2 rounded-xl bg-white border border-[#E8E2D6] text-xs font-bold text-[#181B21] shadow-sm hover:bg-[#FAF8F5] flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save size={14} className="text-[#64748B]" />
+              <span>Save</span>
+            </button>
+            <button 
+              onClick={() => triggerNotification('Workflow Loaded', 'Pre-built default orchestration active.')}
+              className="px-3.5 py-2 rounded-xl bg-white border border-[#E8E2D6] text-xs font-bold text-[#181B21] shadow-sm hover:bg-[#FAF8F5] flex items-center gap-1.5 cursor-pointer"
+            >
+              <FolderOpen size={14} className="text-[#64748B]" />
+              <span>Load</span>
+            </button>
+            <button 
+              onClick={() => triggerNotification('Canvas Cleared', 'Workspace nodes reset.')}
+              className="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-xs font-bold text-rose-600 shadow-sm hover:bg-rose-50 flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 size={14} />
+              <span>Clear</span>
+            </button>
+            <button 
+              onClick={handleRun}
+              disabled={isRunning}
+              className="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-bold shadow-md shadow-emerald-500/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>{isRunning ? 'Running...' : 'Run Workflow'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main split work-grid */}
-      <div className="flex-1 flex gap-6 overflow-hidden">
+      {/* Main Builder Grid: Node Palette on Left, Canvas on Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         
-        {/* Left Side: Palette */}
-        <div className="w-56 glass-panel p-4 flex flex-col gap-4 bg-[#0d101780] shrink-0 overflow-y-auto">
-          <div>
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Nodes Palette</h4>
-            <div className="flex flex-col gap-2">
-              {nodePalette.map((n) => (
-                <button
-                  key={n.type}
-                  onClick={() => handleAddNode(n.type)}
-                  className={`flex items-center justify-between p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-all hover:bg-white/3 ${n.color}`}
-                >
-                  <span>{n.type}</span>
-                  <Plus size={12} />
-                </button>
-              ))}
-            </div>
+        {/* Node Palette (Left Column) */}
+        <div className="lg:col-span-1 light-card p-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between border-b border-[#EFEAE2] pb-3 mb-1">
+            <h3 className="text-xs font-bold text-[#181B21] uppercase tracking-wider flex items-center gap-2">
+              <Zap size={14} className="text-[#FF6234]" />
+              Node Palette
+            </h3>
+            <ChevronDown size={14} className="text-[#94A3B8]" />
           </div>
-          
-          <div className="mt-auto border-t border-[rgba(255,255,255,0.06)] pt-4">
-            <div className="flex items-center gap-2 text-[10px] text-slate-500">
-              <HelpCircle size={12} />
-              <span>Click a node template to insert it into the active grid canvas.</span>
-            </div>
-          </div>
-        </div>
 
-        {/* Center: Canvas grid */}
-        <div className="flex-1 glass-panel relative bg-[#090b10] border-white/5 rounded-xl overflow-hidden flex flex-col">
-          {/* Dot Grid Background */}
-          <div className="absolute inset-0 pointer-events-none" style={{
-            backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0)',
-            backgroundSize: '20px 20px'
-          }}></div>
-
-          {/* Active Canvas nodes */}
-          <div className="flex-1 p-6 relative overflow-auto">
-            {nodes.map((node) => {
-              let nodeColor = 'border-slate-500/20';
-              if (node.status === 'running') nodeColor = 'border-cyan-500 shadow-lg shadow-cyan-500/10 scale-105';
-              if (node.status === 'completed') nodeColor = 'border-emerald-500/50';
-
-              return (
-                <div
-                  key={node.id}
-                  onClick={() => setActiveNode(node)}
-                  style={{ left: `${node.x}px`, top: `${node.y}px` }}
-                  className={`absolute w-36 glass-panel p-3 border rounded-lg cursor-pointer transition-all ${nodeColor} ${activeNode?.id === node.id ? 'ring-1 ring-cyan-500/30' : ''}`}
-                >
-                  <div className="flex justify-between items-start">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 bg-white/5 px-1.5 py-0.5 rounded">{node.type}</span>
-                    <button onClick={(e) => { e.stopPropagation(); handleDeleteNode(node.id); }} className="text-slate-500 hover:text-rose-400">
-                      <Trash2 size={10} />
-                    </button>
+          <div className="flex flex-col gap-2">
+            {paletteItems.map((item, idx) => (
+              <div 
+                key={idx}
+                className="p-3 rounded-xl bg-[#FAF8F5] border border-[#ECE6DC] hover:border-[#FFD7C5] hover:bg-white flex items-center justify-between transition-all cursor-grab active:cursor-grabbing group shadow-2xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-8 h-8 rounded-lg ${item.bg} flex items-center justify-center`}>
+                    {item.icon}
                   </div>
-                  <h5 className="text-[11px] font-semibold text-white mt-2 truncate">{node.title}</h5>
-                  <div className="flex items-center gap-1.5 mt-2">
-                    <span className={`w-1.5 h-1.5 rounded-full ${node.status === 'completed' ? 'bg-emerald-400' : node.status === 'running' ? 'bg-cyan-400 animate-ping' : 'bg-slate-500'}`}></span>
-                    <span className="text-[9px] text-slate-500 capitalize">{node.status}</span>
-                  </div>
+                  <span className="text-xs font-bold text-[#181B21]">{item.type}</span>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Canvas Bottom Terminal Log Output */}
-          <div className="h-40 border-t border-[rgba(255,255,255,0.06)] bg-[#07080a] p-4 font-mono text-[10px] flex flex-col gap-2 shrink-0">
-            <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.06)] pb-1.5">
-              <span className="text-cyan-400 font-bold tracking-wider flex items-center gap-1.5">
-                <Code size={12} /> SYSTEM EXECUTION LOGS
-              </span>
-              <span className="text-[9px] text-slate-600">STDOUT ticker active</span>
-            </div>
-            <div className="flex-1 overflow-y-auto flex flex-col gap-1 text-slate-400">
-              {logs.length === 0 ? (
-                <span className="text-slate-600">// Waiting for workflow trigger signal...</span>
-              ) : (
-                logs.map((log, idx) => <span key={idx}>{log}</span>)
-              )}
-            </div>
+                <div className="flex items-center gap-1 text-[#94A3B8] group-hover:text-[#FF6234]">
+                  <Plus size={14} />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Right Side: Properties configuration inspector panel */}
-        {activeNode && (
-          <div className="w-64 glass-panel p-4 flex flex-col gap-4 bg-[#0d101780] shrink-0 overflow-y-auto animate-fade-in">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider border-b border-[rgba(255,255,255,0.06)] pb-2 flex items-center gap-2">
-              <Settings size={12} className="text-cyan-400" /> Block Properties
-            </h4>
-            
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1">
-                <label className="text-[9px] text-slate-500 uppercase tracking-wider">Node Name</label>
-                <input
-                  type="text"
-                  value={activeNode.title}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setNodes(nodes.map(n => n.id === activeNode.id ? { ...n, title: val } : n));
-                    setActiveNode({ ...activeNode, title: val });
-                  }}
-                  className="bg-white/3 border border-[rgba(255,255,255,0.06)] rounded px-2.5 py-1 text-xs text-white outline-none focus:border-cyan-500/30"
-                />
-              </div>
+        {/* Workflow Interactive Canvas (Right 3 Columns) */}
+        <div className="lg:col-span-3 light-card overflow-hidden flex flex-col">
+          {/* Canvas Top Bar */}
+          <div className="p-4 border-b border-[#EFEAE2] bg-[#FAF8F5] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Workflow size={16} className="text-[#0284C7]" />
+              <span className="text-xs font-bold text-[#181B21]">Workflow Canvas</span>
+            </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[9px] text-slate-500 uppercase tracking-wider">Node ID Type</label>
-                <span className="text-xs text-slate-400 font-mono">{activeNode.type}</span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center bg-white border border-[#E8E2D6] rounded-xl px-2 py-1 text-xs font-bold text-[#64748B]">
+                <button className="px-1.5 hover:text-[#181B21]"><ZoomOut size={13} /></button>
+                <span className="px-2 border-x border-[#ECE6DC]">100%</span>
+                <button className="px-1.5 hover:text-[#181B21]"><ZoomIn size={13} /></button>
               </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[9px] text-slate-500 uppercase tracking-wider">Execution coordinates</label>
-                <span className="text-xs text-slate-500 font-mono">X: {Math.round(activeNode.x)}, Y: {Math.round(activeNode.y)}</span>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[9px] text-slate-500 uppercase tracking-wider">Parameters</label>
-                <textarea
-                  placeholder="Insert custom configuration payload (JSON format)..."
-                  className="bg-white/3 border border-[rgba(255,255,255,0.06)] rounded p-2 text-[10px] text-slate-400 font-mono outline-none h-20 resize-none focus:border-cyan-500/30"
-                  defaultValue="{ 'auth_token': 'sk_live_2026', 'retry_attempts': 3 }"
-                />
-              </div>
+              <button className="p-1.5 bg-white border border-[#E8E2D6] rounded-xl text-[#64748B] hover:text-[#181B21]">
+                <Maximize2 size={13} />
+              </button>
+              <button className="p-1.5 bg-white border border-[#E8E2D6] rounded-xl text-[#64748B] hover:text-[#181B21]">
+                <Map size={13} />
+              </button>
             </div>
           </div>
-        )}
+
+          {/* Canvas Working Space with Nodes & Bezier Connections */}
+          <div className="relative h-[380px] canvas-grid-dots bg-[#FCFAF7] p-6 overflow-hidden flex items-center justify-between">
+            
+            {/* SVG Bezier Wire Connections between nodes */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
+              {/* Trigger -> Planner */}
+              <path 
+                d="M 180 190 C 230 190, 230 190, 280 190" 
+                fill="none" 
+                stroke={activeStep >= 1 ? "#10B981" : "#00BFA5"} 
+                strokeWidth="2.5" 
+                strokeDasharray={activeStep === 1 ? "6 4" : "none"}
+              />
+              {/* Planner -> Research */}
+              <path 
+                d="M 420 170 C 470 170, 480 120, 530 120" 
+                fill="none" 
+                stroke={activeStep >= 2 ? "#7C3AED" : "#6366F1"} 
+                strokeWidth="2.5" 
+                strokeDasharray={activeStep === 2 ? "6 4" : "none"}
+              />
+              {/* Planner -> GitHub MCP */}
+              <path 
+                d="M 420 210 C 470 210, 480 260, 530 260" 
+                fill="none" 
+                stroke={activeStep >= 2 ? "#334155" : "#64748B"} 
+                strokeWidth="2.5" 
+                strokeDasharray={activeStep === 2 ? "6 4" : "none"}
+              />
+              {/* Research -> Executor */}
+              <path 
+                d="M 680 120 C 730 120, 740 170, 780 170" 
+                fill="none" 
+                stroke={activeStep >= 3 ? "#FF6234" : "#F59E0B"} 
+                strokeWidth="2.5" 
+                strokeDasharray={activeStep === 3 ? "6 4" : "none"}
+              />
+              {/* GitHub MCP -> Executor */}
+              <path 
+                d="M 680 260 C 730 260, 740 210, 780 210" 
+                fill="none" 
+                stroke={activeStep >= 3 ? "#FF6234" : "#F59E0B"} 
+                strokeWidth="2.5" 
+                strokeDasharray={activeStep === 3 ? "6 4" : "none"}
+              />
+            </svg>
+
+            {/* Node 1: Webhook Trigger */}
+            <div className={`relative z-10 w-44 p-3 rounded-2xl bg-white border ${activeStep === 1 ? 'border-[#10B981] ring-3 ring-emerald-100' : 'border-[#ECE6DC]'} shadow-sm flex flex-col gap-2`}>
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-[#D1FAE5] text-[#059669]">
+                  ⚡ TRIGGER
+                </span>
+                <span className="text-xs">🤖</span>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-[#181B21]">Webhook Trigger</h4>
+                <p className="text-[10px] text-[#64748B] mt-0.5">Start workflow from API request or event</p>
+              </div>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] absolute -right-1.5 top-1/2 -translate-y-1/2 border-2 border-white shadow-xs"></div>
+            </div>
+
+            {/* Node 2: Task Decomposition (Planner) */}
+            <div className={`relative z-10 w-48 p-3 rounded-2xl bg-white border ${activeStep === 2 ? 'border-[#0284C7] ring-3 ring-sky-100' : 'border-[#ECE6DC]'} shadow-sm flex flex-col gap-2`}>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#0284C7] absolute -left-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-[#E0F2FE] text-[#0284C7]">
+                  🧠 PLANNER
+                </span>
+                <span className="text-xs">📋</span>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-[#181B21]">Task Decomposition</h4>
+                <p className="text-[10px] text-[#64748B] mt-0.5">Break down user request into sub-tasks</p>
+              </div>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#0284C7] absolute -right-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+            </div>
+
+            {/* Middle Parallel Column: Research & GitHub MCP */}
+            <div className="flex flex-col gap-8 z-10">
+              {/* Node 3A: Web Search (Research) */}
+              <div className={`w-46 p-3 rounded-2xl bg-white border ${activeStep === 3 ? 'border-[#7C3AED] ring-3 ring-purple-100' : 'border-[#ECE6DC]'} shadow-sm flex flex-col gap-2 relative`}>
+                <div className="w-2.5 h-2.5 rounded-full bg-[#7C3AED] absolute -left-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-[#EDE9FE] text-[#7C3AED]">
+                    🔍 RESEARCH
+                  </span>
+                  <span className="text-xs">🌐</span>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-[#181B21]">Web Search</h4>
+                  <p className="text-[10px] text-[#64748B] mt-0.5">Search web for relevant information</p>
+                </div>
+                <div className="w-2.5 h-2.5 rounded-full bg-[#7C3AED] absolute -right-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+              </div>
+
+              {/* Node 3B: GitHub PR Auditor (GitHub MCP) */}
+              <div className={`w-46 p-3 rounded-2xl bg-white border ${activeStep === 3 ? 'border-slate-800 ring-3 ring-slate-100' : 'border-[#ECE6DC]'} shadow-sm flex flex-col gap-2 relative`}>
+                <div className="w-2.5 h-2.5 rounded-full bg-slate-800 absolute -left-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">
+                    🐙 GITHUB MCP
+                  </span>
+                  <span className="text-xs">🔍</span>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-[#181B21]">GitHub PR Auditor</h4>
+                  <p className="text-[10px] text-[#64748B] mt-0.5">Analyze repository and pull requests</p>
+                </div>
+                <div className="w-2.5 h-2.5 rounded-full bg-slate-800 absolute -right-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+              </div>
+            </div>
+
+            {/* Node 4: Report Generator (Executor) */}
+            <div className={`relative z-10 w-44 p-3 rounded-2xl bg-white border ${activeStep === 4 ? 'border-[#FF6234] ring-3 ring-orange-100' : 'border-[#ECE6DC]'} shadow-sm flex flex-col gap-2`}>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#FF6234] absolute -left-1.5 top-1/2 -translate-y-1/2 border-2 border-white"></div>
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFEDD5] text-[#EA580C]">
+                  ⚙️ EXECUTOR
+                </span>
+                <span className="text-xs">📑</span>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-[#181B21]">Report Generator</h4>
+                <p className="text-[10px] text-[#64748B] mt-0.5">Synthesize findings and generate report</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
 
       </div>
+
+      {/* Bottom Panel: Execution Logs */}
+      <div className="light-card p-5 flex flex-col gap-3">
+        <div className="flex items-center justify-between border-b border-[#EFEAE2] pb-3">
+          <div className="flex items-center gap-3">
+            <h3 className="text-xs font-bold text-[#181B21] uppercase tracking-wider flex items-center gap-2">
+              <Activity size={14} className="text-[#FF6234]" />
+              Execution Logs
+            </h3>
+            <span className="px-2 py-0.5 rounded-full bg-[#E8F8F2] text-[#059669] text-[10px] font-extrabold flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
+              Live
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-semibold text-[#64748B]">
+            <button 
+              onClick={() => setLogs([])}
+              className="hover:text-rose-600 transition-colors cursor-pointer flex items-center gap-1 text-[11px]"
+            >
+              <Trash2 size={12} />
+              Clear Logs
+            </button>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px]">Auto Scroll</span>
+              <input 
+                type="checkbox" 
+                checked={autoScroll} 
+                onChange={(e) => setAutoScroll(e.target.checked)}
+                className="rounded accent-[#FF6234] cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 font-mono text-[11px]">
+          {logs.map((log, idx) => (
+            <div key={idx} className="flex items-center gap-2.5 py-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+              <span className="text-[#94A0B2]">[{log.time}]</span>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${log.color}`}>
+                {log.tag}
+              </span>
+              <span className="text-[#181B21] font-medium">{log.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
     </div>
   );
 }

@@ -1,207 +1,407 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Sparkles, Terminal, CheckCircle2, Circle, AlertCircle, ArrowDown } from 'lucide-react';
+import { 
+  Terminal, 
+  Send, 
+  Sparkles, 
+  Bot, 
+  Database, 
+  Server, 
+  BrainCircuit, 
+  Activity, 
+  CheckCircle2, 
+  Clock, 
+  Layers, 
+  HardDrive, 
+  Cpu, 
+  ChevronDown, 
+  ChevronUp, 
+  Wrench, 
+  Share2, 
+  FileText, 
+  Zap 
+} from 'lucide-react';
+import workspaceBotImg from '../../assets/workspace_bot.jpg';
 
 export default function UserChat({ logs, addLog, triggerNotification }) {
-  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isRunning, setIsRunning] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0); // 0: Idle, 1: Planning, 2: Researching, 3: Tool Calls, 4: Saving Memory, 5: Done
-  const messagesEndRef = useRef(null);
+  const [currentStep, setCurrentStep] = useState(0); // 0: Idle, 1: Planning, 2: Researching, 3: MCP, 4: Memory, 5: Done
+  const [activeTab, setActiveTab] = useState('Agents');
+  const [stageTimes, setStageTimes] = useState({ 1: '--:--', 2: '--:--', 3: '--:--', 4: '--:--', 5: '--:--' });
 
   const steps = [
-    { id: 1, label: 'Planning', desc: 'Decomposing task into sub-goals and priorities...' },
-    { id: 2, label: 'Researching', desc: 'Executing semantic search and Tavily web crawling...' },
-    { id: 3, label: 'Calling MCP Tools', desc: 'Invoking local filesystem and git shell scripts...' },
-    { id: 4, label: 'Saving Memory', desc: 'Writing vectors to ChromaDB and mapping SQLite nodes...' },
-    { id: 5, label: 'Generating Response', desc: 'Synthesizing agent inputs into final output...' }
+    { 
+      id: 1, 
+      label: 'Planning', 
+      desc: 'Decomposing task into sub-goals and priorities...', 
+      color: 'bg-[#FFEDD5] text-[#EA580C] border-[#FED7AA]', 
+      iconEmoji: '🤖' 
+    },
+    { 
+      id: 2, 
+      label: 'Researching', 
+      desc: 'Executing semantic search and Tavily web crawling...', 
+      color: 'bg-[#EDE9FE] text-[#7C3AED] border-[#DDD6FE]', 
+      iconEmoji: '🔍' 
+    },
+    { 
+      id: 3, 
+      label: 'Calling MCP Tools', 
+      desc: 'Invoking local filesystem and git shell scripts...', 
+      color: 'bg-[#D1FAE5] text-[#059669] border-[#A7F3D0]', 
+      iconEmoji: '⚙️' 
+    },
+    { 
+      id: 4, 
+      label: 'Saving Memory', 
+      desc: 'Writing vectors to ChromaDB and mapping SQLite nodes...', 
+      color: 'bg-[#E0F2FE] text-[#0284C7] border-[#BAE6FD]', 
+      iconEmoji: '🗄️' 
+    },
+    { 
+      id: 5, 
+      label: 'Generating Response', 
+      desc: 'Synthesizing agent inputs into final output...', 
+      color: 'bg-[#FFE4E6] text-[#E11D48] border-[#FECDD3]', 
+      iconEmoji: '📑' 
+    }
   ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!input.trim() || isRunning) return;
 
-    const userText = input.trim();
-    setMessages(prev => [...prev, { sender: 'user', text: userText, timestamp: new Date().toTimeString().split(' ')[0] }]);
+    const query = input.trim();
     setInput('');
     setIsRunning(true);
     setCurrentStep(1);
 
-    // Sequence Simulation Loop
-    // Step 1: Planning
-    addLog('Orchestrator', `Query received: "${userText}". Initializing planner pipeline...`, 'running');
-    
+    const now = () => new Date().toTimeString().split(' ')[0].substring(0, 5);
+    setStageTimes(prev => ({ ...prev, 1: now() }));
+
+    addLog('Orchestrator', `Query received: "${query}". Initializing multi-agent pipeline...`, 'running');
+    triggerNotification('Instruction Dispatched', `Execution pipeline initiated for query.`);
+
+    // Progression of 5 stages
     setTimeout(() => {
       setCurrentStep(2);
-      addLog('Planning', `Plan established: 3 sub-tasks initialized. Invoking research lookups...`, 'success');
-    }, 2500);
+      setStageTimes(prev => ({ ...prev, 2: now() }));
+      addLog('Planning', 'Sub-goals formulated. Task tree mapped. Invoking research bots...', 'success');
+    }, 2000);
 
-    // Step 2: Researching
     setTimeout(() => {
       setCurrentStep(3);
-      addLog('Research', `crawled 3 files and 2 web URLs. Invoking filesystem execution modules...`, 'success');
-    }, 5500);
+      setStageTimes(prev => ({ ...prev, 3: now() }));
+      addLog('Research', 'Tavily web crawling complete. Indexing related code docs...', 'success');
+    }, 4000);
 
-    // Step 3: MCP Tool Calls
     setTimeout(() => {
       setCurrentStep(4);
-      addLog('Execution', `Invoked MCP tool "filesystem/write_file" to save backup log. Bytes: 1024.`, 'success');
-    }, 8500);
+      setStageTimes(prev => ({ ...prev, 4: now() }));
+      addLog('Execution', 'Invoked MCP tool "filesystem" to verify repo files.', 'success');
+    }, 6000);
 
-    // Step 4: Saving Memory
     setTimeout(() => {
       setCurrentStep(5);
-      addLog('Memory', `SQLite Knowledge Graph updated. Indexing semantic vector chunk in ChromaDB.`, 'success');
-    }, 11500);
+      setStageTimes(prev => ({ ...prev, 5: now() }));
+      addLog('Memory', 'Saved short-term entity references into vector graph.', 'success');
+    }, 8000);
 
-    // Step 5: Done & Respond
     setTimeout(() => {
       setCurrentStep(0);
       setIsRunning(false);
-      
-      const responseText = `### AegisAI Core Compilation Success
-
-I have processed your query and executed the following pipeline steps:
-1. **Planning**: Generated modular sub-goals.
-2. **Research**: Searched local index files and retrieved parameters.
-3. **MCP Tool Call**: Executed \`filesystem/write_file\` to dump backup records.
-4. **Memory Log**: Added relationships into your personal SQLite Knowledge Graph.
-
-The system is standing by for the next operational command.`;
-
-      setMessages(prev => [...prev, {
-        sender: 'agent',
-        text: responseText,
-        timestamp: new Date().toTimeString().split(' ')[0]
-      }]);
-      
-      addLog('Orchestrator', `Task completed. Returning to standby state.`, 'success');
-      triggerNotification('Task Completed', 'AI response successfully dispatched.');
-    }, 14500);
+      addLog('SYS', 'Response synthesized. Reasoning loops complete.', 'success');
+      triggerNotification('Execution Completed', 'Response generated and ready in OS context.');
+    }, 10000);
   };
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isRunning, currentStep]);
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-12rem)] overflow-hidden">
+    <div className="flex flex-col gap-6 animate-fade-in pb-12">
       
-      {/* Left Chat Window Column */}
-      <div className="lg:col-span-2 glass-panel flex flex-col h-full overflow-hidden">
-        {/* Header */}
-        <div className="p-4 border-b border-[rgba(255,255,255,0.06)] bg-white/1 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20">
-              <Bot size={16} className="text-cyan-400" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-white">AegisAI OS Workspace</h3>
-              <span className="text-[10px] text-slate-400">Model: Gemini 3.5 Flash Core</span>
-            </div>
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[#E8F8F2] border border-[#C8EFDE] flex items-center justify-center text-[#059669] shadow-sm">
+            <Terminal size={20} />
           </div>
-          <span className={`badge ${isRunning ? 'badge-cyan animate-pulse' : 'badge-green'}`}>
-            {isRunning ? 'EXECUTING_CORE' : 'STANDBY'}
+          <div>
+            <h1 className="text-2xl font-extrabold text-[#181B21] tracking-tight flex items-center gap-2">
+              AegisAI OS Workspace
+            </h1>
+            <p className="text-xs text-[#64748B] font-medium">
+              Model: Gemini 1.5 Flash Core
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="px-3 py-1 rounded-full bg-[#E8F8F2] border border-[#C8EFDE] text-xs font-bold text-[#059669] flex items-center gap-1.5 shadow-2xs">
+            <span className={`w-2 h-2 rounded-full ${isRunning ? 'bg-[#FF6234] animate-ping' : 'bg-[#10B981]'}`}></span>
+            <span>{isRunning ? 'PROCESSING' : 'STANDBY'}</span>
           </span>
         </div>
-
-        {/* Message logs */}
-        <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-4">
-          {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center text-slate-500 gap-3">
-              <Bot size={36} className="text-cyan-400 opacity-60 animate-bounce" />
-              <h4 className="text-sm font-bold text-slate-300">Enter OS command prompt</h4>
-              <p className="text-xs max-w-sm">Provide an instruction query. AegisAI specialized agents will plan, gather facts, call MCP tools, and update database memory.</p>
-            </div>
-          ) : (
-            messages.map((msg, idx) => {
-              const isUser = msg.sender === 'user';
-              return (
-                <div key={idx} className={`flex gap-3 max-w-[85%] ${isUser ? 'self-end flex-row-reverse' : 'self-start'}`}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border ${isUser ? 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400' : 'bg-purple-500/10 border-purple-500/20 text-purple-400'}`}>
-                    {isUser ? <User size={14} /> : <Bot size={14} />}
-                  </div>
-                  <div className={`p-4 rounded-xl text-xs leading-relaxed ${isUser ? 'bg-cyan-500/5 border border-cyan-500/15 text-slate-100 rounded-tr-none' : 'bg-white/2 border border-[rgba(255,255,255,0.06)] text-slate-300 rounded-tl-none'}`}>
-                    <div className="markdown-body whitespace-pre-wrap">{msg.text}</div>
-                    <span className="block text-[8px] text-slate-500 text-right mt-2">{msg.timestamp}</span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input prompt form */}
-        <form onSubmit={handleSubmit} className="p-4 border-t border-[rgba(255,255,255,0.06)] bg-black/20 flex gap-3">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={isRunning}
-            placeholder={isRunning ? 'AegisAI agent loop is running...' : 'Type system instruction...'}
-            className="flex-1 bg-white/3 border border-[rgba(255,255,255,0.06)] rounded-lg py-3 px-4 text-xs text-white outline-none focus:border-cyan-500/50 transition-all disabled:opacity-50"
-          />
-          <button
-            type="submit"
-            disabled={!input.trim() || isRunning}
-            className="btn-primary px-5 rounded-lg text-xs"
-          >
-            <Send size={14} />
-          </button>
-        </form>
       </div>
 
-      {/* Right Column: Execution pipeline stages */}
-      <div className="glass-panel p-5 flex flex-col h-full overflow-hidden">
-        <h4 className="text-xs font-bold text-white uppercase tracking-wider border-b border-[rgba(255,255,255,0.06)] pb-3 flex items-center gap-2">
-          <Terminal size={14} className="text-cyan-400 animate-pulse" />
-          Execution Stage logs
-        </h4>
+      {/* Main 2-Column Split: Stage Visualizer & Logs */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Left 2 Columns: Center Interactive Stage & Prompt */}
+        <div className="lg:col-span-2 light-card p-6 flex flex-col justify-between overflow-hidden">
+          
+          {/* Top Stage Graphic with 3D Robot & Categories */}
+          <div className="relative rounded-2xl overflow-hidden border border-[#EDE4D8] bg-[#FAF8F5] mb-6">
+            <img 
+              src={workspaceBotImg} 
+              alt="AegisAI 3D Bot Stage" 
+              className="w-full h-64 object-cover object-center"
+            />
 
-        {/* Steps loop */}
-        <div className="flex-1 overflow-y-auto py-4 flex flex-col gap-5">
-          {steps.map((step) => {
-            const isCompleted = currentStep > step.id || (currentStep === 0 && messages.length > 0);
-            const isActive = currentStep === step.id;
-            return (
-              <div key={step.id} className={`flex gap-3 transition-all duration-300 ${isCompleted ? 'opacity-100' : (isActive ? 'opacity-100 scale-102' : 'opacity-40')}`}>
-                <div className="flex flex-col items-center">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center border shrink-0 text-[10px] font-bold ${isCompleted ? 'bg-green-500/10 border-green-500/20 text-green-400' : (isActive ? 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400 animate-pulse' : 'bg-white/5 border-[rgba(255,255,255,0.06)] text-slate-500')}`}>
-                    {isCompleted ? <CheckCircle2 size={12} /> : step.id}
-                  </div>
-                  {step.id !== 5 && <div className={`w-0.5 h-10 my-1 ${isCompleted ? 'bg-green-500/20' : 'bg-white/5'}`}></div>}
-                </div>
-                
-                <div className="flex flex-col gap-0.5 text-left">
-                  <span className={`text-xs font-semibold ${isCompleted ? 'text-green-400' : (isActive ? 'text-cyan-400' : 'text-slate-300')}`}>
-                    {step.label} {isActive && '...'}
+            {/* Floating Glass Categorized Cards */}
+            <div className="absolute inset-0 p-4 flex flex-col justify-between pointer-events-none">
+              <div className="flex justify-between items-start">
+                {/* Agents Card */}
+                <div className="pointer-events-auto bg-white/85 backdrop-blur-md border border-white/70 shadow-sm rounded-xl p-2.5 max-w-[140px]">
+                  <span className="text-[10px] font-extrabold text-[#181B21] uppercase tracking-wider block mb-1">
+                    🤖 Agents
                   </span>
-                  <span className="text-[10px] text-slate-400 leading-normal">{step.desc}</span>
-                  
-                  {/* Tool output mockup details on Active */}
-                  {isActive && step.id === 3 && (
-                    <div className="mt-2 p-2 rounded bg-black/40 border border-cyan-500/20 font-mono text-[8px] text-cyan-300 max-w-[200px]">
-                      <span>CMD: call filesystem/write_file</span>
-                      <pre className="mt-1 opacity-70">{"{\n  \"path\": \"/backup.log\",\n  \"content\": \"sys_boot\"\n}"}</pre>
-                    </div>
-                  )}
+                  <div className="flex flex-col gap-0.5 text-[9px] text-[#64748B] font-semibold">
+                    <span className="text-[#0284C7]">● Planner</span>
+                    <span className="text-[#7C3AED]">● Research</span>
+                    <span className="text-[#EA580C]">● Execution</span>
+                    <span className="text-[#059669]">● Memory</span>
+                  </div>
+                </div>
+
+                {/* Knowledge Card */}
+                <div className="pointer-events-auto bg-white/85 backdrop-blur-md border border-white/70 shadow-sm rounded-xl p-2.5 max-w-[140px]">
+                  <span className="text-[10px] font-extrabold text-[#181B21] uppercase tracking-wider block mb-1">
+                    📚 Knowledge
+                  </span>
+                  <div className="flex flex-col gap-0.5 text-[9px] text-[#64748B] font-semibold">
+                    <span>📄 Documents</span>
+                    <span>🗄️ Vector DB</span>
+                    <span>🕸️ Graph</span>
+                    <span>⚡ Real-time</span>
+                  </div>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="flex justify-between items-end">
+                {/* MCP Tools Card */}
+                <div className="pointer-events-auto bg-white/85 backdrop-blur-md border border-white/70 shadow-sm rounded-xl p-2.5 max-w-[140px]">
+                  <span className="text-[10px] font-extrabold text-[#181B21] uppercase tracking-wider block mb-1">
+                    ⚙️ MCP Tools
+                  </span>
+                  <div className="flex flex-col gap-0.5 text-[9px] text-[#64748B] font-semibold">
+                    <span>📁 Filesystem</span>
+                    <span>🌐 Web Search</span>
+                    <span>🛢️ Database</span>
+                    <span>🔌 API Connect</span>
+                  </div>
+                </div>
+
+                {/* Memory Card */}
+                <div className="pointer-events-auto bg-white/85 backdrop-blur-md border border-white/70 shadow-sm rounded-xl p-2.5 max-w-[140px]">
+                  <span className="text-[10px] font-extrabold text-[#181B21] uppercase tracking-wider block mb-1">
+                    🧠 Memory
+                  </span>
+                  <div className="flex flex-col gap-0.5 text-[9px] text-[#64748B] font-semibold">
+                    <span>⏳ Short-term</span>
+                    <span>💾 Long-term</span>
+                    <span>👤 User Context</span>
+                    <span>🔄 Session Data</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Heading & Subtitle */}
+          <div className="text-center mb-5">
+            <h3 className="text-base font-extrabold text-[#181B21] flex items-center justify-center gap-2">
+              <Bot size={18} className="text-[#FF6234]" />
+              Enter OS command prompt
+            </h3>
+            <p className="text-xs text-[#64748B] mt-1 max-w-lg mx-auto font-medium">
+              Provide an instruction query. AegisAI specialized agents will plan, gather facts, call MCP tools, and update database memory.
+            </p>
+          </div>
+
+          {/* Prompt Bar Input */}
+          <form onSubmit={handleSubmit} className="relative flex items-center">
+            <div className="w-full bg-[#FAF8F5] border border-[#E8E2D6] rounded-2xl p-2 pl-4 pr-14 shadow-xs flex items-center gap-3 focus-within:border-[#FF6234] focus-within:bg-white transition-all">
+              <span className="text-xs text-[#FF6234] font-bold">&gt;</span>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Type system instruction..."
+                className="w-full bg-transparent text-xs sm:text-sm text-[#181B21] placeholder-[#94A0B2] outline-none font-medium"
+              />
+              <button 
+                type="submit"
+                disabled={isRunning}
+                className="absolute right-3.5 w-10 h-10 rounded-xl bg-gradient-to-tr from-[#FF7644] to-[#FA4C1E] text-white flex items-center justify-center shadow-md shadow-orange-500/20 hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <Send size={15} />
+              </button>
+            </div>
+          </form>
+
         </div>
 
-        {/* Ticker system telemetry */}
-        <div className="border-t border-[rgba(255,255,255,0.06)] pt-4 mt-auto flex flex-col gap-2">
-          <div className="flex justify-between text-[10px] text-slate-500">
-            <span>LLM TEMPERATURE: 0.2</span>
-            <span>TOP_P: 0.95</span>
+        {/* Right 1 Column: Execution Stage Logs */}
+        <div className="lg:col-span-1 light-card p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-[#EFEAE2] pb-3 mb-4">
+              <h3 className="text-xs font-bold text-[#181B21] uppercase tracking-wider flex items-center gap-2">
+                <Activity size={14} className="text-[#FF6234]" />
+                Execution Stage Logs
+              </h3>
+              <ChevronUp size={14} className="text-[#94A3B8]" />
+            </div>
+
+            {/* 5 Stages Sequence List */}
+            <div className="flex flex-col gap-4">
+              {steps.map((st) => {
+                const isCurrent = currentStep === st.id;
+                const isPassed = currentStep > st.id || (!isRunning && currentStep === 0 && stageTimes[st.id] !== '--:--');
+
+                return (
+                  <div 
+                    key={st.id} 
+                    className={`p-3 rounded-2xl border transition-all ${
+                      isCurrent 
+                        ? 'bg-[#FFF7F2] border-[#FF6234] shadow-xs' 
+                        : isPassed 
+                        ? 'bg-white border-[#E8E2D6]' 
+                        : 'bg-[#FAF8F5] border-[#EFEAE2] opacity-80'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border ${st.color}`}>
+                          {st.id}
+                        </div>
+                        <h4 className="text-xs font-bold text-[#181B21]">{st.label}</h4>
+                      </div>
+                      <span className="text-[10px] font-mono text-[#94A3B8] font-semibold">
+                        {stageTimes[st.id]}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#64748B] mt-1.5 ml-8 leading-snug">
+                      {st.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="flex justify-between text-[10px] text-slate-500">
-            <span>REASONING LOOPS: active</span>
-            <span>TOKEN COST: $0.00014</span>
+
+          {/* Bottom Telemetry Footer */}
+          <div className="mt-6 pt-4 border-t border-[#EFEAE2] grid grid-cols-2 gap-2 text-[10px] font-mono text-[#64748B]">
+            <div>
+              <span className="text-[#94A0B2] block">LLM TEMPERATURE:</span>
+              <span className="font-bold text-[#181B21]">0.2</span>
+            </div>
+            <div>
+              <span className="text-[#94A0B2] block">TOP_P:</span>
+              <span className="font-bold text-[#181B21]">0.95</span>
+            </div>
+            <div>
+              <span className="text-[#94A0B2] block">REASONING LOOPS:</span>
+              <span className="font-bold text-[#10B981]">active</span>
+            </div>
+            <div>
+              <span className="text-[#94A0B2] block">TOKEN COST:</span>
+              <span className="font-bold text-[#FF6234]">$0.00014</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Bottom Row: System Metrics (4 Cards) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        {/* CPU Usage */}
+        <div className="light-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#64748B]">CPU Usage</span>
+            <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#10B981] flex items-center justify-center">
+              <Cpu size={16} />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#181B21]">42%</span>
+            <span className="text-[11px] font-bold text-[#10B981]">Normal load</span>
+          </div>
+          {/* Smooth wave simulation */}
+          <div className="mt-3 h-5 flex items-end gap-1">
+            {[30, 45, 25, 60, 40, 50, 42].map((v, i) => (
+              <div key={i} className="flex-1 bg-[#10B981] rounded-sm opacity-80" style={{ height: `${v}%` }}></div>
+            ))}
           </div>
         </div>
+
+        {/* Memory Usage */}
+        <div className="light-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#64748B]">Memory Usage</span>
+            <div className="w-8 h-8 rounded-xl bg-[#F5F3FF] text-[#7C3AED] flex items-center justify-center">
+              <HardDrive size={16} />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#181B21]">68%</span>
+            <span className="text-[11px] font-bold text-[#7C3AED]">Optimal cache</span>
+          </div>
+          <div className="mt-3 h-5 flex items-end gap-1">
+            {[50, 65, 70, 60, 80, 75, 68].map((v, i) => (
+              <div key={i} className="flex-1 bg-[#7C3AED] rounded-sm opacity-80" style={{ height: `${v}%` }}></div>
+            ))}
+          </div>
+        </div>
+
+        {/* Storage Usage */}
+        <div className="light-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#64748B]">Storage Usage</span>
+            <div className="w-8 h-8 rounded-xl bg-[#FFF7ED] text-[#EA580C] flex items-center justify-center">
+              <Database size={16} />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#181B21]">36%</span>
+            <span className="text-[11px] font-bold text-[#EA580C]">5.5 MB / 1 GB</span>
+          </div>
+          <div className="mt-3 h-5 flex items-end gap-1">
+            {[20, 30, 25, 40, 35, 38, 36].map((v, i) => (
+              <div key={i} className="flex-1 bg-[#EA580C] rounded-sm opacity-80" style={{ height: `${v}%` }}></div>
+            ))}
+          </div>
+        </div>
+
+        {/* Active Agents */}
+        <div className="light-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#64748B]">Active Agents</span>
+            <div className="w-8 h-8 rounded-xl bg-[#FFF2EB] text-[#FF6234] flex items-center justify-center">
+              <Bot size={16} />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-[#181B21]">6 / 7</span>
+            <span className="text-[11px] font-bold text-[#64748B]">2 offline</span>
+          </div>
+          <div className="mt-3 h-5 flex items-end gap-1">
+            {[70, 85, 90, 80, 100, 95, 86].map((v, i) => (
+              <div key={i} className="flex-1 bg-[#FF6234] rounded-sm opacity-80" style={{ height: `${v}%` }}></div>
+            ))}
+          </div>
+        </div>
+
       </div>
 
     </div>

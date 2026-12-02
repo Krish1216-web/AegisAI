@@ -75,7 +75,12 @@ def decode_token(token: str) -> Optional[Dict[str, Any]]:
     Decrypts and validates the JWT signature and expiration.
     """
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        payload = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
+            audience="https://api.aegisai.enterprise"
+        )
         return payload
     except JWTError as e:
         logger.warning(f"JWT signature verification failed: {e}")
