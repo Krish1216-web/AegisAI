@@ -17,7 +17,7 @@ class AIService:
     """
     AIService coordinates LLM requests, caching, backoff retries, and provider fallbacks.
     """
-    def __init__(self, db: Session, redis_client: redis.Redis):
+    def __init__(self, db: Optional[Session] = None, redis_client: Optional[redis.Redis] = None):
         self.db = db
         self.redis = redis_client
 
@@ -28,7 +28,13 @@ class AIService:
         return f"aegis:ai_cache:{hasher.hexdigest()}"
 
     def _get_cached_response(self, cache_key: str) -> Optional[Dict[str, Any]]:
-        cached = self.redis.get(cache_key)
+        if not self.redis:
+            return None
+        try:
+            cached = self.redis.get(cache_key)
+        except Exception as e:
+            logger.warning(f"Redis cache read failed: {e}")
+            return None
         if cached:
             try:
                 return json.loads(cached)
@@ -37,6 +43,8 @@ class AIService:
         return None
 
     def _set_cached_response(self, cache_key: str, data: Dict[str, Any]):
+        if not self.redis:
+            return
         try:
             self.redis.setex(cache_key, 3600, json.dumps(data)) # cache for 1 hour
         except Exception as e:
@@ -52,6 +60,8 @@ class AIService:
         success: bool,
         error_msg: Optional[str] = None
     ):
+        if not self.db:
+            return
         try:
             log = AIRequestLog(
                 user_id=user_id,
@@ -80,8 +90,12 @@ class AIService:
         max_tokens: int = 1000,
         bypass_cache: bool = False
     ) -> ChatResponse:
-        active_provider = provider or settings.DEFAULT_AI_PROVIDER
-        active_model = model or settings.DEFAULT_AI_MODEL
+        if not provider or provider.lower() == "auto":
+            active_provider, resolved_model = ProviderFactory.resolve_active_provider(provider, model)
+            active_model = model or resolved_model
+        else:
+            active_provider = provider.lower()
+            active_model = model or settings.DEFAULT_AI_MODEL
         
         # 1. Caching check
         cache_key = self._get_cache_key(messages, active_model, user_id)
@@ -168,8 +182,12 @@ class AIService:
         temperature: float = 0.7,
         max_tokens: int = 1000
     ) -> AsyncIterator[str]:
-        active_provider = provider or settings.DEFAULT_AI_PROVIDER
-        active_model = model or settings.DEFAULT_AI_MODEL
+        if not provider or provider.lower() == "auto":
+            active_provider, resolved_model = ProviderFactory.resolve_active_provider(provider, model)
+            active_model = model or resolved_model
+        else:
+            active_provider = provider.lower()
+            active_model = model or settings.DEFAULT_AI_MODEL
         
         try:
             provider_client = ProviderFactory.get_provider(active_provider)

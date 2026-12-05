@@ -1,5 +1,5 @@
-from typing import Dict, Any, List, Optional, AsyncIterator
-import time
+from typing import Dict, Any, List, Optional, AsyncIterator, Tuple
+import asyncio
 
 from app.core.config import settings
 from app.core.ai.base import AIProviderInterface, ChatMessage, ChatResponse, TokenUsage, EmbeddingResponse
@@ -22,9 +22,10 @@ class MockProvider(AIProviderInterface):
         timeout: float = 30.0,
         tools: Optional[List[Dict[str, Any]]] = None
     ) -> ChatResponse:
-        time.sleep(0.05) # mock latency
+        await asyncio.sleep(0.05) # non-blocking mock latency
+        last_content = messages[-1].content if messages else ""
         return ChatResponse(
-            content=f"[Mock Reply for: '{messages[-1].content[:30]}'] - Running model: {model} via MockProvider.",
+            content=f"[Mock Reply for: '{last_content[:30]}'] - Running model: {model} via MockProvider.",
             model=model,
             provider="mock",
             usage=TokenUsage(prompt_tokens=10, completion_tokens=15, total_tokens=25, estimated_cost=0.0),
@@ -90,3 +91,38 @@ class ProviderFactory:
             return MockProvider()
             
         raise AIProviderException(f"Unsupported AI provider name: {provider_name}")
+
+    @staticmethod
+    def resolve_active_provider(preferred_provider: Optional[str] = None, preferred_model: Optional[str] = None) -> Tuple[str, str]:
+        """
+        Resolves the best available provider and model based on configured API keys.
+        """
+        default_models = {
+            "gemini": "gemini-2.0-flash",
+            "openai": "gpt-4o-mini",
+            "anthropic": "claude-3-haiku-20240307",
+            "mock": "aegis-local-dev"
+        }
+        keys = {
+            "gemini": getattr(settings, "GEMINI_API_KEY", None),
+            "openai": getattr(settings, "OPENAI_API_KEY", None),
+            "anthropic": getattr(settings, "ANTHROPIC_API_KEY", None),
+        }
+
+        if preferred_provider and preferred_provider.lower() != "auto":
+            prov = preferred_provider.lower()
+            if prov == "mock" or keys.get(prov):
+                return prov, preferred_model or default_models.get(prov, settings.DEFAULT_AI_MODEL)
+            if settings.ENVIRONMENT == "dev":
+                return "mock", default_models["mock"]
+            return prov, preferred_model or default_models.get(prov, settings.DEFAULT_AI_MODEL)
+
+        default_prov = (settings.DEFAULT_AI_PROVIDER or "openai").lower()
+        if keys.get(default_prov):
+            return default_prov, preferred_model or settings.DEFAULT_AI_MODEL or default_models.get(default_prov, "gpt-4o-mini")
+
+        for candidate in ("gemini", "openai", "anthropic"):
+            if keys.get(candidate):
+                return candidate, preferred_model or default_models[candidate]
+
+        return "mock", default_models["mock"]

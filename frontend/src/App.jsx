@@ -274,7 +274,7 @@ function UserLayout({ auth, onLogout, onSwitchRole, theme, toggleTheme, displayN
               {!collapsed && (
                 <div className="flex flex-col min-w-0">
                   <span className="font-extrabold text-base tracking-tight text-[#181B21] leading-none">AegisAI</span>
-                  <span className="text-[9px] text-[#8C97A8] font-medium tracking-tight mt-0.5 truncate">Autonomous Multi-Agent Platform</span>
+                  <span className="text-[8.5px] text-[#8C97A8] font-medium tracking-tight mt-0.5 whitespace-nowrap">Autonomous Multi-Agent Platform</span>
                 </div>
               )}
             </div>

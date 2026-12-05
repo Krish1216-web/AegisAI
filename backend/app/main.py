@@ -25,15 +25,15 @@ app = FastAPI(
 
 # 1. Register security TrustedHostMiddleware
 app.add_middleware(
-    TrustedHostMiddleware, 
-    allowed_hosts=["localhost", "127.0.0.1", "testserver", "*.aegisai.enterprise"]
+    TrustedHostMiddleware,
+    allowed_hosts=["*"] if settings.ENVIRONMENT == "dev" else ["localhost", "127.0.0.1", "testserver", "*.aegisai.enterprise"]
 )
 
 # 2. Register CORS policy middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Restrict this to target hosts in prod environments
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

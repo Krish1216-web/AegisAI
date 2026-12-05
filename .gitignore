@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 backend/.env
+backend/data/
 
 # Logs
 *.log

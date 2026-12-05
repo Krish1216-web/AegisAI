@@ -49,14 +49,19 @@ class GeminiProvider(AIProviderInterface):
     ) -> ChatResponse:
         start_time = time.perf_counter()
         
-        # Translate to Gemini format contents
+        # Translate to Gemini format contents and extract system instructions
+        system_parts = [msg.content for msg in messages if msg.role == "system" and msg.content]
+        system_instruction = "\n\n".join(system_parts) if system_parts else None
+
         contents = []
         for msg in messages:
-            role = "user" if msg.role in ["user", "system"] else "model"
+            if msg.role == "system":
+                continue
+            role = "user" if msg.role == "user" else "model"
             contents.append({"role": role, "parts": [msg.content]})
 
         try:
-            gemini_model = genai.GenerativeModel(model)
+            gemini_model = genai.GenerativeModel(model, system_instruction=system_instruction) if system_instruction else genai.GenerativeModel(model)
             config = genai.GenerationConfig(
                 temperature=temperature,
                 max_output_tokens=max_tokens,

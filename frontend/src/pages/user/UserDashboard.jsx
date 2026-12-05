@@ -44,9 +44,10 @@ export default function UserDashboard({ triggerNotification }) {
 
   const handlePromptSubmit = (e) => {
     e.preventDefault();
-    if (!promptText.trim()) return;
-    triggerNotification('AegisAI Dispatch', `Executing system instruction: "${promptText}"`);
-    navigate('/user/chat');
+    const query = promptText.trim();
+    if (!query) return;
+    triggerNotification('AegisAI Dispatch', `Executing system instruction: "${query}"`);
+    navigate('/user/chat', { state: { initialPrompt: query } });
   };
 
   return (

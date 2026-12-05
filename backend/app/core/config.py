@@ -40,8 +40,13 @@ class BaseConfig(BaseSettings):
     OPENAI_API_KEY: Optional[str] = Field(default=None, env="OPENAI_API_KEY")
     GEMINI_API_KEY: Optional[str] = Field(default=None, env="GEMINI_API_KEY")
     ANTHROPIC_API_KEY: Optional[str] = Field(default=None, env="ANTHROPIC_API_KEY")
+    CLAUDE_API_KEY: Optional[str] = Field(default=None, env="CLAUDE_API_KEY")
     DEFAULT_AI_PROVIDER: str = Field(default="openai", env="DEFAULT_AI_PROVIDER")
     DEFAULT_AI_MODEL: str = Field(default="gpt-4o-mini", env="DEFAULT_AI_MODEL")
+
+    def model_post_init(self, __context) -> None:
+        if not self.ANTHROPIC_API_KEY and self.CLAUDE_API_KEY:
+            self.ANTHROPIC_API_KEY = self.CLAUDE_API_KEY
 
     class Config:
         case_sensitive = True
